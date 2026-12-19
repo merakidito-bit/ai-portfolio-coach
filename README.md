@@ -1,6 +1,6 @@
 # Portfolio Coach
 
-<img width="776" height="362" alt="image" src="https://github.com/user-attachments/assets/896eb85a-8a88-4bc0-93a0-87abccd34f04" />
+![Portfolio Coach app screenshot](docs/ai-portfolio-coach-front-image.png)
 
 A RAG-grounded investment education and portfolio coaching app for
 retail investors — the people holding cash in a bank account who are
