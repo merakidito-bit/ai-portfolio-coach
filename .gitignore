@@ -1,0 +1,54 @@
+# ---------------------------------------------------------------
+# .gitignore — ai_portfolio_coach
+# Rule of thumb: anything reproducible (installed packages, build
+# output, vector DB) or secret (API keys) stays out of Git.
+# ---------------------------------------------------------------
+
+# Secrets (NEVER commit) 
+# API keys live here; committing this file leaks them publicly.
+.env
+
+# Python-generated files
+# Bytecode caches and build artifacts; regenerated automatically.
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environment
+# Disposable; fully reproducible from uv.lock via `uv sync`.
+.venv
+
+# Project data (generated, not source)
+# ChromaDB vector store; rebuilt anytime with `uv run python rag/ingest.py`.
+data/chroma_db/
+
+# Local persistence (a user's own saved drafts, incl. their amount).
+# Belongs to whoever ran the app; never source, never shared.
+data/coach.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDE / OS noise
+.vscode/
+Thumbs.db
+
+# RAG PDF DATA 
+data/kb_documents/
+
+# Diagnostic / probe output (generated, never source)
+# The retrieval and translation harnesses get piped to files during
+# tuning; the numbers that mattered are recorded in DECISIONS.md.
+before.txt
+after.txt
+build_log.txt
+
+# pytest cache
+# Regenerated on every run.
+.pytest_cache/
+
+# Streamlit secrets (the theme config beside it IS committed)
+.streamlit/secrets.toml

@@ -1,0 +1,40 @@
+[project]
+name = "ai-portfolio-coach"
+version = "0.1.0"
+description = "RAG-grounded investment education and portfolio coaching"
+readme = "README.md"
+requires-python = ">=3.14"
+
+# Rule: declare what the project imports. A package that arrives
+# only because some other package happens to depend on it is a
+# dependency we do not control -- streamlit could drop altair in a
+# minor release and ui/charts.py would break with no local change.
+# Floors match uv.lock, so `uv sync` resolves to the versions the
+# test suite was run against.
+dependencies = [
+    "altair>=6.2.2",
+    "beautifulsoup4>=4.15.0",
+    "chromadb>=1.5.9",
+    "langchain>=1.3.11",
+    "langchain-chroma>=1.1.0",
+    "langchain-community>=0.4.2",
+    "langchain-core>=1.4.8",
+    "langchain-openai>=1.3.3",
+    "langchain-text-splitters>=1.1.2",
+    "openai>=2.44.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.0.3",
+    "pypdf>=6.14.2",
+    "python-dotenv>=1.2.2",
+    "pyyaml>=6.0.3",
+    "requests>=2.34.2",
+    "streamlit>=1.59.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

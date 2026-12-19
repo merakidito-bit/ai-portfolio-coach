@@ -1,0 +1,75 @@
+# Streamlit theme for Portfolio Coach.
+#
+# This file exists because there was no theme at all. The app ran on
+# Streamlit's defaults, and the blue/red/mint mix in the donut was
+# not a choice anyone made -- it is Streamlit's default
+# chartCategoricalColors, applied in slice order. Worse, it put the
+# BONDS sleeve in red. Red reads as loss; bonds are the defensive
+# sleeve and are 60% of the conservative tier. The default palette
+# was saying the opposite of what the allocation means.
+#
+# The rule here: one accent, violet, and nothing else has a colour.
+# Everything that is not the accent is grey on white, so when the
+# accent appears it means something.
+
+[theme]
+base = "light"
+
+# Violet accent. Drives buttons, focus rings, slider tracks,
+# checkboxes and links -- everything Streamlit tints, in one place.
+primaryColor = "#6741D9"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F4F8"
+textColor = "#16161D"
+linkColor = "#6741D9"
+
+# Surfaces. A visible border on widgets and containers is what makes
+# st.container(border=True) usable as a section box (Unit 2) without
+# hand-written CSS.
+borderColor = "#E3E3EA"
+showWidgetBorder = true
+showSidebarBorder = true
+baseRadius = "0.5rem"
+
+# Categorical chart palette. Applies to Altair, Vega-Lite and Plotly.
+# Order matches SUBBUCKET_ORDER in ui/charts.py, and the order is the
+# point: one family per bucket, so the donut reproduces the
+# Equities / Bonds / Cash split shown above it and the picture and
+# the numbers agree without a legend.
+#
+# An earlier version put the two bond sleeves in grey, on the theory
+# that only the growth sleeves should carry the accent. That was
+# wrong for the same reason Streamlit's default red was wrong, only
+# backwards: in the conservative tier bonds are 60% of the money,
+# and grey reads as "ignore this". A slice cannot be the largest
+# holding and look switched off. Every family here is saturated;
+# none of them recedes.
+chartCategoricalColors = [
+    "#5F3DC4",
+    "#9775FA",
+    "#0CA678",
+    "#63E6BE",
+    "#F59F00",
+]
+
+# The violet slot of the basic palette. Filled so the light tint
+# that the chat guide sits on has a home in the theme rather than a
+# hex literal in app.py. Same family as primaryColor, one step up.
+violetBackgroundColor = "#F3F0FF"
+violetColor = "#6741D9"
+violetTextColor = "#5F3DC4"
+
+# st.success drives off the green palette, and a mint confirmation
+# box was the last colour on screen that belonged to no one. The app
+# has one accent, so a routine "saved" notice wears it.
+#
+# Deliberately NOT done for red or orange: st.error and st.warning
+# are safety signals, not brand surface. A failed save must not look
+# like a success in a different shade.
+greenBackgroundColor = "#F3F0FF"
+greenColor = "#6741D9"
+greenTextColor = "#5F3DC4"
+
+[theme.sidebar]
+backgroundColor = "#FAFAFB"
+borderColor = "#E3E3EA"

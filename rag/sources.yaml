@@ -1,0 +1,713 @@
+# rag/sources.yaml  (final)
+# KB source list for Portfolio Coach. README.md summarises the KB.
+#
+# Fields per source:
+#   id         - stable identifier, used in chunk metadata/citations.
+#                IDs are never reused; dropped IDs stay as gaps
+#                (e.g. theory-03, region-09) so history stays clear.
+#   title      - human-readable title
+#   url        - source page (provenance, kept even for local files)
+#   type       - web = fetch with WebBaseLoader at ingest time
+#                pdf = official download / personal reading copy
+#                      saved under local_path; PyPDFLoader
+#   local_path - required when type: pdf (relative to project root)
+#   category   - theory | etf | region | alternatives | stocks
+#                | crypto | outlook  (single value, Chroma metadata)
+#   region     - EU | US | Asia | global (global = applies
+#                everywhere; retriever filters with region IN
+#                (profile.region, "global"))
+#   as_of      - YYYY-MM, REQUIRED for category: outlook (D7)
+#   retrieved  - YYYY-MM-DD, snapshot date for saved web copies
+#                (Wikipedia PDFs), since those pages change over time
+#   license    - basis for use; part of the collection-policy
+#                documentation (see DECISIONS: KB collection policy)
+#   status     - verified = confirmed OK by rag/check_sources.py
+#                (web: HTTP 200 + robots allowed + text present;
+#                 pdf: local file present) on 2026-07-09
+#   notes      - caveats or provenance detail
+#
+# Collection outcome (2026-07-09): many authoritative sources block
+# scripted access. FINRA (403), some Wikipedia articles (rate-limit
+# 403), and all of Bogleheads (403 on both page and MediaWiki API)
+# refused WebBaseLoader. Per the KB collection policy we do NOT
+# escalate UA spoofing; instead:
+#   - FINRA pages dropped (investor.gov covers the same ground).
+#   - Bogleheads pages saved as personal browser reading copies
+#     (Ctrl+P -> PDF) under data/kb_documents/, type: pdf. A human
+#     reading a page in a browser is not scripted collection; the
+#     files are gitignored (non-redistribution). Bogleheads is
+#     CC BY-SA (confirmed from the site footer).
+#   - Dead URLs (404 / SSL failure) dropped: see the id gaps.
+#   - Wikipedia articles returned intermittent 403 under rapid
+#     sequential requests (rate limiting), not a real block. Rather
+#     than special-case a Wikipedia API path in the loader, all
+#     Wikipedia sources are saved as dated PDF snapshots too, for a
+#     uniform web/pdf split and reproducible builds. Each carries a
+#     retrieved date (Wikipedia CC BY-SA; gitignored, not
+#     redistributed).
+#
+# Final composition: 44 sources = 17 web + 27 pdf.
+#   web (17): investor.gov x6, justETF x2, Investopedia x2,
+#             Schwab x1, SmartAsset x1, Fortune x1, MSCI x1,
+#             Morgan Stanley x1, Kraken x1, Hartford Funds x1
+#   pdf (27): 7 outlook + 11 Bogleheads + 8 Wikipedia
+#             + 1 Fidelity article (stocks-06)
+# Section 6 targeted 28-36 sources. The count is above that range
+# deliberately: after the first build, rag/inspect_retrieval.py
+# found four thin categories, and 8 targeted sources were added to
+# fill them (gold x2, single-stock sizing x2, crypto custody x2,
+# time-in-market x2). The loader still only needs a web/pdf 2-way
+# split; no per-site special casing remains.
+
+sources:
+
+  # ------------------------------------------------------------
+  # C. Portfolio theory & allocation
+  # ------------------------------------------------------------
+
+  - id: theory-01
+    title: "Beginners' Guide to Asset Allocation, Diversification, and Rebalancing (SEC)"
+    url: "https://www.investor.gov/additional-resources/general-resources/publications-research/info-sheets/beginners-guide-asset"
+    type: web
+    category: theory
+    region: global
+    license: "US government work (public domain)"
+    status: verified
+
+  - id: theory-02
+    title: "Asset Allocation and Diversification (investor.gov)"
+    url: "https://www.investor.gov/introduction-investing/getting-started/asset-allocation"
+    type: web
+    category: theory
+    region: global
+    license: "US government work (public domain)"
+    status: verified
+
+  # theory-03 dropped: FINRA asset-allocation page returns HTTP 403
+  # to scripted requests. investor.gov (theory-01/02) covers it.
+
+  - id: theory-04
+    title: "Is It Time to Rebalance Your Investment Portfolio? (investor.gov)"
+    url: "https://www.investor.gov/additional-resources/spotlight/formerdirectorlorischock-directors-take/it-time-rebalance-your-investment-portfolio"
+    type: web
+    category: theory
+    region: global
+    license: "US government work (public domain)"
+    status: verified
+    notes: "Covers time-in-market vs timing-the-market explicitly."
+
+  - id: theory-05
+    title: "SPIVA scorecards - active vs passive evidence (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/SPIVA_scorecards"
+    type: pdf
+    local_path: "data/kb_documents/theory-05_bogleheads_spiva_scorecards.pdf"
+    category: theory
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy (Bogleheads blocks scripted
+      access). Evergreen SPIVA summary; supports D7 sector-bet
+      framing.
+
+  - id: theory-06
+    title: "Dollar-cost averaging (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Dollar_cost_averaging"
+    type: pdf
+    local_path: "data/kb_documents/theory-06_bogleheads_dollar_cost_averaging.pdf"
+    category: theory
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: "Personal browser reading copy."
+
+  - id: theory-07
+    title: "What Is Dollar-Cost Averaging? (Charles Schwab)"
+    url: "https://www.schwab.com/learn/story/what-is-dollar-cost-averaging"
+    type: web
+    category: theory
+    region: global
+    license: "site ToS (personal, one-time educational use)"
+    status: verified
+
+  - id: theory-08
+    title: "Asset allocation (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Asset_allocation"
+    type: pdf
+    local_path: "data/kb_documents/theory-08_bogleheads_asset_allocation.pdf"
+    category: theory
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: "Personal browser reading copy."
+
+  # theory-09 dropped: Investopedia core-satellite URL is a 404.
+  # Active-vs-passive evidence already covered by theory-05.
+
+  # ------------------------------------------------------------
+  # D. ETF fundamentals
+  # ------------------------------------------------------------
+
+  - id: etf-01
+    title: "What is an ETF? (justETF Academy)"
+    url: "https://www.justetf.com/en/academy/what-is-an-etf.html"
+    type: web
+    category: etf
+    region: global
+    license: "site ToS (personal, one-time educational use)"
+    status: verified
+
+  # etf-02 dropped: investor.gov ETF slug 404; FINRA fallback 403.
+  # etf-04 (Wikipedia) carries ETF fundamentals instead.
+  # etf-03 dropped: FINRA ETF page 403.
+
+  - id: etf-04
+    title: "Exchange-traded fund (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Exchange-traded_fund"
+    type: pdf
+    local_path: "data/kb_documents/etf-04_wikipedia_exchange_traded_fund.pdf"
+    category: etf
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved. Carries ETF fundamentals
+      (FINRA/investor.gov ETF pages were dropped as 403/404).
+
+  # etf-05 dropped: justETF cost-of-etfs slug 404. Cost basics are
+  # covered within etf-01.
+
+  # ------------------------------------------------------------
+  # E. Region-specific: UCITS, US-ETF tax, currency
+  # (EU / US / Asia routing via profile.region)
+  # ------------------------------------------------------------
+
+  - id: region-01
+    title: "Legal structure of ETFs: UCITS (justETF)"
+    url: "https://www.justetf.com/en/news/etf/legal-structure-of-etfs-ucits.html"
+    type: web
+    category: region
+    region: EU
+    license: "site ToS (personal, one-time educational use)"
+    status: verified
+    notes: >
+      Also covers ETC/ETN counterparty risk - shared ground with
+      the alternatives category.
+
+  - id: region-02
+    title: "Nonresident alien taxation (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Nonresident_alien_taxation"
+    type: pdf
+    local_path: "data/kb_documents/region-02_bogleheads_nonresident_alien_taxation.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy. US withholding + estate tax
+      risks of US-domiciled ETFs. Primary relevance: Asia - EU
+      retail cannot buy US ETFs (PRIIPs), so Asia users are the
+      ones weighing US-listed vs Ireland UCITS. Also carries the
+      Korea point (no US estate tax treaty) after region-09 was
+      dropped for lack of a dedicated page.
+
+  - id: region-03
+    title: "Nonresident alien investors and Ireland domiciled ETFs (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Nonresident_alien_investors_and_Ireland_domiciled_ETFs"
+    type: pdf
+    local_path: "data/kb_documents/region-03_bogleheads_ireland_domiciled_etfs.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: "Personal browser reading copy. Primary relevance: Asia."
+
+  # region-04 dropped: decision table overlaps heavily with
+  # region-03; trimmed to keep the KB focused.
+
+  - id: region-05
+    title: "Index funds and ETFs outside of the US (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Index_funds_and_ETFs_outside_of_the_US"
+    type: pdf
+    local_path: "data/kb_documents/region-05_bogleheads_index_funds_outside_us.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy. Accumulating vs distributing,
+      three levels of taxation, currency of fund vs of assets.
+
+  # region-06 dropped: Non-US FAQ page; content overlaps the more
+  # specific region-02/03/05 pages.
+
+  - id: region-07
+    title: "Investing from Japan (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Investing_from_Japan"
+    type: pdf
+    local_path: "data/kb_documents/region-07_bogleheads_investing_from_japan.pdf"
+    category: region
+    region: Asia
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: "Personal browser reading copy."
+
+  - id: region-08
+    title: "Investing from Singapore (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Investing_from_Singapore"
+    type: pdf
+    local_path: "data/kb_documents/region-08_bogleheads_investing_from_singapore.pdf"
+    category: region
+    region: Asia
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy. Concrete UCITS ETF portfolios
+      for an Asia-based investor.
+
+  # region-09 dropped: Bogleheads "Investing from South Korea" has
+  # no article content ("There is currently no text in this page").
+  # Korea's US estate-tax point is covered by region-02.
+
+  - id: region-10
+    title: "Non-US investors and ETF currencies (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Non-US_investors_and_ETF_currencies"
+    type: pdf
+    local_path: "data/kb_documents/region-10_bogleheads_etf_currencies.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy. Why an ETF's denomination/
+      trading currency does not affect long-term returns - only
+      the currency of the underlying assets matters.
+
+  - id: region-11
+    title: "Currency risk for non-US investors (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Currency_risk_for_non-US_investors"
+    type: pdf
+    local_path: "data/kb_documents/region-11_bogleheads_currency_risk.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: "Personal browser reading copy."
+
+  - id: region-12
+    title: "Building a non-US Boglehead portfolio (Bogleheads Wiki)"
+    url: "https://www.bogleheads.org/wiki/Building_a_non-US_Boglehead_portfolio"
+    type: pdf
+    local_path: "data/kb_documents/region-12_bogleheads_building_non_us_portfolio.pdf"
+    category: region
+    region: global
+    license: "CC BY-SA (Bogleheads site footer)"
+    status: verified
+    notes: >
+      Personal browser reading copy. Ties the region pieces (UCITS
+      structure, NRA tax, currency) into concrete portfolio
+      construction - grounds "what do I actually buy" questions.
+
+  # ------------------------------------------------------------
+  # F'. Commodities: physical vs paper, miners
+  # ------------------------------------------------------------
+
+  - id: alt-02
+    title: "Exchange-traded product (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Exchange-traded_product"
+    type: pdf
+    local_path: "data/kb_documents/alt-02_wikipedia_exchange_traded_product.pdf"
+    category: alternatives
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved. ETC/ETN structures;
+      counterparty-risk framing per D8.
+
+  - id: alt-03
+    title: "Counterparty risk (Investopedia)"
+    url: "https://www.investopedia.com/terms/c/counterpartyrisk.asp"
+    type: web
+    category: alternatives
+    region: global
+    license: "site ToS (personal, one-time educational use)"
+    status: verified
+
+  - id: alt-01
+    title: "Gold as an investment (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Gold_as_an_investment"
+    type: pdf
+    local_path: "data/kb_documents/alt-01_wikipedia_gold_as_investment.pdf"
+    category: alternatives
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved. Physical vs paper vs
+      miner spectrum in one doc.
+
+  - id: alt-04
+    title: "Commodity market (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Commodity_market"
+    type: pdf
+    local_path: "data/kb_documents/alt-04_wikipedia_commodity_market.pdf"
+    category: alternatives
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved.
+
+  - id: alt-05
+    title: "Uranium market (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Uranium_market"
+    type: pdf
+    local_path: "data/kb_documents/alt-05_wikipedia_uranium_market.pdf"
+    category: alternatives
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved. Market structure for the
+      uranium use case (D8).
+
+  # ------------------------------------------------------------
+  # H. Individual stocks & sector investing
+  # ------------------------------------------------------------
+
+  - id: stocks-01
+    title: "Stocks (investor.gov)"
+    url: "https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks"
+    type: web
+    category: stocks
+    region: global
+    license: "US government work (public domain)"
+    status: verified
+
+  # stocks-02 dropped: FINRA stocks page 403.
+  # stocks-03 dropped: StockCharts ChartSchool fails TLS handshake
+  # (outdated server SSL). Sector-rotation concept can be revisited
+  # via a Wikipedia article later if needed.
+
+  - id: stocks-04
+    title: "Position sizing (Investopedia)"
+    url: "https://www.investopedia.com/terms/p/positionsizing.asp"
+    type: web
+    category: stocks
+    region: global
+    license: "site ToS (personal, one-time educational use)"
+    status: verified
+
+  - id: stocks-05
+    title: "Diversification (finance) (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Diversification_(finance)"
+    type: pdf
+    local_path: "data/kb_documents/stocks-05_wikipedia_diversification.pdf"
+    category: stocks
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved. Concentration risk of
+      single stocks vs a broad index.
+
+  # ------------------------------------------------------------
+  # I. Crypto
+  # ------------------------------------------------------------
+
+  - id: crypto-01
+    title: "Cryptocurrency (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Cryptocurrency"
+    type: pdf
+    local_path: "data/kb_documents/crypto-01_wikipedia_cryptocurrency.pdf"
+    category: crypto
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved.
+
+  - id: crypto-02
+    title: "Bitcoin (Wikipedia)"
+    url: "https://en.wikipedia.org/wiki/Bitcoin"
+    type: pdf
+    local_path: "data/kb_documents/crypto-02_wikipedia_bitcoin.pdf"
+    category: crypto
+    region: global
+    license: "CC BY-SA 4.0"
+    retrieved: "2026-07-09"
+    status: verified
+    notes: >
+      Personal browser reading copy (Wikipedia, CC BY-SA). Saved
+      as a dated snapshot; see retrieved.
+
+  - id: crypto-03
+    title: "Crypto Assets (investor.gov spotlight)"
+    url: "https://www.investor.gov/additional-resources/spotlight/crypto-assets"
+    type: web
+    category: crypto
+    region: US
+    license: "US government work (public domain)"
+    status: verified
+    notes: "Conservative regulatory-risk perspective per section 6."
+
+  # ------------------------------------------------------------
+  # G'. Market outlook - dated snapshots, as_of REQUIRED (D7)
+  # Official PDF downloads saved by the owner (frozen snapshots
+  # matching as_of by construction). data/kb_documents/ gitignored.
+  # ------------------------------------------------------------
+
+  - id: outlook-01
+    title: "The Global Risks Report 2026 (World Economic Forum)"
+    url: "https://www.weforum.org/publications/global-risks-report-2026/"
+    type: pdf
+    local_path: "data/kb_documents/outlook-01_wef_global_risks_2026.pdf"
+    category: outlook
+    region: global
+    as_of: "2026-01"
+    license: "WEF terms of use (report distributed free of charge)"
+    status: verified
+
+  - id: outlook-02
+    title: "World Energy Outlook 2025 (IEA)"
+    url: "https://www.iea.org/reports/world-energy-outlook-2025"
+    type: pdf
+    local_path: "data/kb_documents/outlook-02_iea_weo_2025.pdf"
+    category: outlook
+    region: global
+    as_of: "2025-11"
+    license: "CC BY 4.0 (stated on IEA report pages)"
+    status: verified
+    notes: >
+      Full report (owner's choice over the executive summary).
+      Large page count - expect the longest embed time; acceptable
+      one-time cost.
+
+  - id: outlook-03
+    title: "Electricity 2026 - Executive summary (IEA)"
+    url: "https://www.iea.org/reports/electricity-2026/executive-summary"
+    type: pdf
+    local_path: "data/kb_documents/outlook-03_iea_electricity_2026.pdf"
+    category: outlook
+    region: global
+    as_of: "2026-02"
+    license: "CC BY 4.0 (stated on IEA report pages)"
+    status: verified
+    notes: "Data-centre / AI electricity demand angle."
+
+  - id: outlook-04
+    title: "Global Critical Minerals Outlook 2025 (IEA)"
+    url: "https://www.iea.org/reports/global-critical-minerals-outlook-2025"
+    type: pdf
+    local_path: "data/kb_documents/outlook-04_iea_critical_minerals_2025.pdf"
+    category: outlook
+    region: global
+    as_of: "2025-05"
+    license: "CC BY 4.0 (stated on IEA report pages)"
+    status: verified
+    notes: >
+      Copper/uranium/critical-minerals market view - pairs with
+      the alternatives category for sector questions.
+
+  - id: outlook-05
+    title: "2026 Year-Ahead Investment Outlook (J.P. Morgan)"
+    url: "https://www.jpmorgan.com/insights/outlook"
+    type: pdf
+    local_path: "data/kb_documents/outlook-05_jpmorgan_year_ahead_2026.pdf"
+    category: outlook
+    region: global
+    as_of: "2025-12"
+    license: "publisher ToS (public retail distribution)"
+    status: verified
+    notes: >
+      as_of estimated from the usual December release - confirm
+      against the cover page and correct if needed.
+
+  - id: outlook-06
+    title: "Fidelity Outlook 2026: The Age of Alpha (Fidelity International)"
+    url: "https://www.fidelityinternational.com/outlook"
+    type: pdf
+    local_path: "data/kb_documents/outlook-06_fidelity_outlook_2026.pdf"
+    category: outlook
+    region: global
+    as_of: "2025-12"
+    license: "publisher ToS (public retail distribution)"
+    status: verified
+    notes: >
+      as_of estimated from the usual December release - confirm
+      against the cover page and correct if needed.
+
+  - id: outlook-07
+    title: "Fidelity International Mid-Year Outlook 2026 - EMEA (Fidelity International)"
+    url: "https://www.fidelityinternational.com/outlook"
+    type: pdf
+    local_path: "data/kb_documents/outlook-07_fidelity_midyear_2026_emea.pdf"
+    category: outlook
+    region: EU
+    as_of: "2026-06"
+    license: "publisher ToS (public retail distribution)"
+    status: verified
+    notes: >
+      EMEA edition - tagged region: EU so mid-year views route
+      primarily to European profiles. Freshest snapshot in the KB.
+      Confirm as_of against the cover page.
+
+# ============================================================
+# ADDITIONS (session 4) — targeted coverage for weak categories
+# found by rag/inspect_retrieval.py: gold physical-vs-paper,
+# single-stock position sizing, crypto custody, time-in-market.
+#
+# All entered as type: web first. Run rag/check_sources.py in
+# YOUR environment (home IP, not a datacenter) to see which
+# actually pass. For any that FAIL with 403/JS-render, do the
+# same as the existing KB: save a browser reading copy
+# (Ctrl+P -> PDF) under data/kb_documents/, flip type to pdf,
+# add local_path + retrieved, and adjust license/notes.
+#
+# ID numbering continues existing sequences (no reuse):
+#   alt-06/07, stocks-06/07, crypto-04/05, theory-10/11.
+# ============================================================
+
+
+  # ------------------------------------------------------------
+  # F'. Commodities — physical vs paper gold, counterparty risk
+  # ------------------------------------------------------------
+
+  - id: alt-06
+    title: "Gold ETFs vs. Physical Gold: Pros and Cons of Each (SmartAsset)"
+    url: "https://smartasset.com/financial-advisor/gold-etfs-vs-physical-gold"
+    type: web
+    category: alternatives
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Targets inspect_retrieval [3]: physical vs paper gold,
+      counterparty risk, liquidity/cost/tax trade-offs. Neutral
+      financial-education site (gold-dealer blogs deliberately
+      excluded as commercially biased).
+
+  - id: alt-07
+    title: "Should you invest in physical gold or a gold ETF? (Fortune)"
+    url: "https://fortune.com/article/physical-gold-vs-gold-etf/"
+    type: web
+    category: alternatives
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Second, cross-checking source for inspect_retrieval [3].
+      Replaces an earlier Investopedia URL that returned 404.
+      Fortune is mainstream financial press; covers custodian /
+      brokerage dependency as the ETF-side risk. Re-run
+      check_sources to confirm it passes on the home IP.
+
+  - id: stocks-06
+    title: "5 Ways to Diversify Concentrated Stock Positions (Fidelity)"
+    url: "https://www.fidelity.com/learning-center/wealth-management-insights/diversify-concentrated-positions"
+    type: pdf
+    local_path: "data/kb_documents/stocks-06_fidelity_diversify_concentrated_positions.pdf"
+    category: stocks
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    retrieved: "2026-07-09"
+    status: pending
+    notes: >
+      Targets inspect_retrieval [4]: the ~5% single-holding
+      guideline and concentration risk. Fidelity blocks scripted
+      access (403), so this is a personal browser reading copy
+      saved as a dated snapshot, gitignored (non-redistribution),
+      consistent with the existing Bogleheads / Wikipedia PDFs.
+
+  - id: stocks-07
+    title: "Diversify Concentrated Stock Positions: A Guide (Morgan Stanley)"
+    url: "https://www.morganstanley.com/articles/diversify-risks-concentrated-positions"
+    type: web
+    category: stocks
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Second source for [4]. Adds a quantitative definition of a
+      concentrated position (contribution to portfolio-level
+      risk), complementing the Fidelity rule of thumb.
+
+
+  # ------------------------------------------------------------
+  # I. Crypto — custody risk (self vs third-party, hot/cold)
+  # ------------------------------------------------------------
+
+  - id: crypto-04
+    title: "Crypto Asset Custody Basics for Retail Investors (Investor Bulletin, SEC)"
+    url: "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/crypto-asset-custody-basics-retail-investors-investor-bulletin-0"
+    type: web
+    category: crypto
+    region: global
+    license: "US government work (public domain)"
+    status: pending
+    notes: >
+      Targets inspect_retrieval [5]: self- vs third-party custody,
+      hot/cold wallets, seed phrases, rehypothecation. Strongest
+      of the eight: SEC/investor.gov, public domain, same family
+      as existing KB web sources (should pass check_sources on a
+      home IP even though a datacenter probe returned 403).
+
+  - id: crypto-05
+    title: "What is Crypto Custody? (Kraken Learn)"
+    url: "https://www.kraken.com/learn/what-is-crypto-custody"
+    type: web
+    category: crypto
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Second source for [5]. Fills the technical mechanics of
+      hot/cold storage and the "not your keys, not your coins"
+      counterparty framing. Exchange-run education; usable as a
+      how-custody-works explainer, not investment advice.
+
+
+  # ------------------------------------------------------------
+  # C. Portfolio theory — time in market vs timing the market
+  # ------------------------------------------------------------
+
+  - id: theory-10
+    title: "Time in the Markets Beats Timing the Markets (MSCI)"
+    url: "https://www.msci.com/research-and-insights/blog-post/time-in-the-markets-beats-timing-the-markets"
+    type: web
+    category: theory
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Targets inspect_retrieval [8]: staying invested vs missing
+      the best days, with long-horizon index data. Institutional
+      research source.
+
+  - id: theory-11
+    title: "Timing the Market Is Impossible (Hartford Funds)"
+    url: "https://www.hartfordfunds.com/practice-management/client-conversations/managing-volatility/timing-the-market-is-impossible.html"
+    type: web
+    category: theory
+    region: global
+    license: "site ToS (personal, non-redistributed)"
+    status: pending
+    notes: >
+      Second source for [8]. The "best days cluster in bear
+      markets" statistic (76% of best days) complements the MSCI
+      framing and directly answers the probe question.
